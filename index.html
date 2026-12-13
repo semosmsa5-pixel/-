@@ -1,0 +1,1256 @@
+```html
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MathMint Studio | دراسة الجدوى الرياضية واتخاذ القرار</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Cairo (Arabic) + Plus Jakarta Sans & JetBrains Mono (English & Math) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            arabic: ['Cairo', 'sans-serif'],
+            english: ['Plus Jakarta Sans', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            mango: {
+              50: '#FFFBEB',
+              100: '#FEF3C7',
+              400: '#FBBF24',
+              500: '#F59E0B',
+              600: '#D97706',
+            },
+            mint: {
+              50: '#ECFDF5',
+              100: '#D1FAE5',
+              400: '#34D399',
+              500: '#10B981',
+              600: '#059669',
+            },
+            berry: {
+              50: '#FFF1F2',
+              100: '#FFE4E6',
+              400: '#FB7185',
+              500: '#F43F5E',
+              600: '#E11D48',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Base typography & smooth transitions */
+    body {
+      transition: background-color 0.35s ease, color 0.35s ease;
+    }
+    html[dir="rtl"] body {
+      font-family: 'Cairo', sans-serif;
+    }
+    html[dir="ltr"] body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    .math-font {
+      font-family: 'JetBrains Mono', monospace;
+      direction: ltr;
+      unicode-bidi: isolate;
+    }
+    /* Matrix bracket styling */
+    .matrix-bracket {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      padding: 0.45rem 0.85rem;
+      direction: ltr;
+    }
+    .matrix-bracket::before,
+    .matrix-bracket::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 10px;
+      border: 2.5px solid currentColor;
+    }
+    .matrix-bracket::before {
+      left: 0;
+      border-right: none;
+      border-radius: 8px 0 0 8px;
+    }
+    .matrix-bracket::after {
+      right: 0;
+      border-left: none;
+      border-radius: 0 8px 8px 0;
+    }
+
+    /* Determinant vertical bars */
+    .det-bars {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      padding: 0.45rem 0.85rem;
+      direction: ltr;
+    }
+    .det-bars::before,
+    .det-bars::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      bottom: 2px;
+      width: 2.5px;
+      background-color: currentColor;
+      border-radius: 2px;
+    }
+    .det-bars::before { left: 2px; }
+    .det-bars::after { right: 2px; }
+
+    /* Custom subtle glass effect */
+    .glass-nav {
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+
+    /* Custom range slider */
+    input[type="range"] {
+      accent-color: #10B981;
+    }
+  </style>
+</head>
+<body class="bg-amber-50/40 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen selection:bg-mint-500 selection:text-white">
+
+  <!-- Top Sticky Navigation Bar -->
+  <header class="sticky top-0 z-40 glass-nav bg-white/80 dark:bg-slate-900/85 border-b border-amber-200/70 dark:border-slate-800 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
+      <!-- Brand Logo -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-mango-400 via-berry-500 to-mint-500 flex items-center justify-center text-white shadow-md shadow-mango-500/20">
+          <i class="fa-solid fa-blender text-lg"></i>
+        </div>
+        <div>
+          <span class="font-extrabold text-lg sm:text-xl tracking-tight bg-gradient-to-r from-mango-600 via-berry-500 to-mint-600 dark:from-mango-400 dark:via-berry-400 dark:to-mint-400 bg-clip-text text-transparent">
+            MathMint Studio
+          </span>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 hidden sm:block" data-i18n="navSubtitle">مقهى «الواحة» للعصائر الطبيعية</p>
+        </div>
+      </div>
+
+      <!-- Quick Section Jump Pills (Desktop) -->
+      <nav class="hidden lg:flex items-center gap-1.5 bg-slate-100/80 dark:bg-slate-800/80 p-1 rounded-2xl">
+        <a href="#module-1" class="px-3 py-1.5 rounded-xl text-xs font-bold hover:bg-white dark:hover:bg-slate-700 transition" data-i18n="navM1">1. المصفوفات</a>
+        <a href="#module-2" class="px-3 py-1.5 rounded-xl text-xs font-bold hover:bg-white dark:hover:bg-slate-700 transition" data-i18n="navM2">2. الرسم البياني</a>
+        <a href="#module-3" class="px-3 py-1.5 rounded-xl text-xs font-bold hover:bg-white dark:hover:bg-slate-700 transition" data-i18n="navM3">3. التفاضل</a>
+        <a href="#module-4" class="px-3 py-1.5 rounded-xl text-xs font-bold hover:bg-white dark:hover:bg-slate-700 transition" data-i18n="navM4">4. الاحتمالات</a>
+      </nav>
+
+      <!-- Action Controls: Oral Cheat-Sheet, Language Toggle, Dark/Light Theme Toggle -->
+      <div class="flex items-center gap-2">
+        <!-- Oral Defense Guide Button -->
+        <button id="openSpeechModalBtn" class="flex items-center gap-2 px-3 py-2 rounded-xl bg-mint-500 hover:bg-mint-600 text-white text-xs sm:text-sm font-bold shadow-sm shadow-mint-500/25 transition active:scale-95">
+          <i class="fa-solid fa-microphone-lines"></i>
+          <span class="hidden md:inline" data-i18n="oralBtn">ملخص الشرح الشفوي</span>
+        </button>
+
+        <!-- Language Switcher (AR / EN) -->
+        <button id="langToggleBtn" aria-label="Switch Language" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-100/80 hover:bg-amber-200/80 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 text-xs sm:text-sm font-extrabold border border-amber-300/60 dark:border-slate-700 transition active:scale-95">
+          <i class="fa-solid fa-globe text-mango-600 dark:text-mango-400"></i>
+          <span id="langBadge">EN</span>
+        </button>
+
+        <!-- Sun / Moon Theme Switcher -->
+        <button id="themeToggleBtn" aria-label="Toggle Dark or Light Mode" class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 flex items-center justify-center text-amber-500 dark:text-sky-400 border border-slate-200 dark:border-slate-700 transition active:scale-95">
+          <i id="themeIcon" class="fa-solid fa-moon text-base"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-12">
+
+    <!-- HERO & PROJECT COVER CARD -->
+    <section class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-white via-amber-50/90 to-emerald-50/80 dark:from-slate-900 dark:via-slate-900 dark:to-slate-800/90 border border-amber-200/80 dark:border-slate-800 p-6 sm:p-10 shadow-xl shadow-amber-900/5">
+      <!-- Decorative Blobs -->
+      <div class="pointer-events-none absolute -top-24 -left-24 w-72 h-72 rounded-full bg-mango-400/20 blur-3xl"></div>
+      <div class="pointer-events-none absolute -bottom-24 -right-24 w-72 h-72 rounded-full bg-mint-400/20 blur-3xl"></div>
+
+      <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <div class="lg:col-span-7 space-y-5">
+          <div class="inline-flex flex-wrap items-center gap-2 px-3.5 py-1.5 rounded-full bg-mango-100/90 dark:bg-mango-500/15 text-mango-700 dark:text-mango-300 text-xs font-bold border border-mango-300/60 dark:border-mango-500/30">
+            <i class="fa-solid fa-graduation-cap"></i>
+            <span data-i18n="heroBadge">مشروع مقرر الرياضيات البحتة • المحاضرة 9</span>
+            <span class="mx-1 opacity-50">|</span>
+            <span data-i18n="heroDate">التسليم: ٢٢ ديسمبر ٢٠٢٦</span>
+          </div>
+
+          <h1 class="text-3xl sm:text-4xl lg:text-5xl font-black leading-tight text-slate-900 dark:text-white" data-i18n="heroTitle">
+            دراسة الجدوى الرياضية واتخاذ القرار لمقهى «الواحة»
+          </h1>
+
+          <p class="text-base sm:text-lg text-slate-600 dark:text-slate-300 leading-relaxed" data-i18n="heroDesc">
+            نموذج تطبيقي تفاعلي يربط المصفوفات والمحددات، البرمجة الخطية بالرسم البياني، التحليل الحدي بالتفاضل، والاحتمالات الشرطية لإدارة مشروع عصائر طبيعية بكفاءة وتعظيم الأرباح.
+          </p>
+
+          <!-- Product Menu Highlights -->
+          <div class="grid grid-cols-3 gap-3 pt-2">
+            <div class="p-3 rounded-2xl bg-white/90 dark:bg-slate-800/80 border border-amber-200/70 dark:border-slate-700 text-center shadow-sm">
+              <div class="text-2xl mb-1">🥭</div>
+              <div class="font-bold text-xs sm:text-sm" data-i18n="prodMango">عصير مانجو (x)</div>
+              <div class="text-[11px] text-mango-600 dark:text-mango-400 font-semibold" data-i18n="prodMangoSub">تكلفة 55 ج.م</div>
+            </div>
+            <div class="p-3 rounded-2xl bg-white/90 dark:bg-slate-800/80 border border-rose-200/70 dark:border-slate-700 text-center shadow-sm">
+              <div class="text-2xl mb-1">🍓</div>
+              <div class="font-bold text-xs sm:text-sm" data-i18n="prodStraw">فراولة باللبن (y)</div>
+              <div class="text-[11px] text-berry-600 dark:text-berry-400 font-semibold" data-i18n="prodStrawSub">تكلفة 45 ج.م</div>
+            </div>
+            <div class="p-3 rounded-2xl bg-white/90 dark:bg-slate-800/80 border border-emerald-200/70 dark:border-slate-700 text-center shadow-sm">
+              <div class="text-2xl mb-1">🍌</div>
+              <div class="font-bold text-xs sm:text-sm" data-i18n="prodSmoothie">سموذي موز وعسل (z)</div>
+              <div class="text-[11px] text-mint-600 dark:text-mint-400 font-semibold" data-i18n="prodSmoothieSub">تكلفة 40 ج.م</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Team Roster Card (10 Students Requirement) -->
+        <div class="lg:col-span-5">
+          <div class="rounded-2xl bg-white/95 dark:bg-slate-800/95 border border-slate-200/80 dark:border-slate-700 p-5 shadow-lg">
+            <div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-100 dark:border-slate-700">
+              <div class="flex items-center gap-2">
+                <span class="w-8 h-8 rounded-xl bg-berry-100 dark:bg-berry-500/20 text-berry-600 dark:text-berry-400 flex items-center justify-center">
+                  <i class="fa-solid fa-users"></i>
+                </span>
+                <h2 class="font-extrabold text-sm sm:text-base" data-i18n="teamTitle">بيانات فريق العمل (10 طلاب)</h2>
+              </div>
+              <span class="text-[11px] px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 font-semibold" data-i18n="teamEditable">قابل للتعديل</span>
+            </div>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mb-3" data-i18n="teamHint">اضغط على أي خانة لكتابة اسم الطالب ورقم الجلوس قبل الطباعة أو العرض:</p>
+            <div id="teamRosterGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-56 overflow-y-auto pr-1">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- MODULE 1: MATRICES & CRAMER'S RULE                        -->
+    <!-- ========================================================= -->
+    <section id="module-1" class="scroll-mt-24 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-6 sm:p-8 shadow-sm space-y-6">
+      <div class="flex flex-wrap items-start justify-between gap-4 border-b border-slate-100 dark:border-slate-800 pb-5">
+        <div class="flex items-center gap-3.5">
+          <div class="w-12 h-12 rounded-2xl bg-mango-100 dark:bg-mango-500/20 text-mango-600 dark:text-mango-400 flex items-center justify-center text-xl font-black">
+            01
+          </div>
+          <div>
+            <h2 class="text-xl sm:text-2xl font-extrabold" data-i18n="m1Title">المصفوفات والمحددات (حساب التكاليف وخطة الإنتاج)</h2>
+            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400" data-i18n="m1Sub">ضرب المصفوفات لتسعير الوحدة + طريقة كرامر لتوزيع المخزون اليومي بدون هدر</p>
+          </div>
+        </div>
+
+        <!-- Toggle Oral Script Button -->
+        <button onclick="toggleScript('script-1')" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 dark:bg-amber-500/10 dark:hover:bg-amber-500/20 text-amber-800 dark:text-amber-300 text-xs sm:text-sm font-bold border border-amber-200 dark:border-amber-500/30 transition">
+          <i class="fa-solid fa-comment-dots"></i>
+          <span data-i18n="toggleScriptBtn">إظهار / إخفاء كلام الشرح الشفوي</span>
+        </button>
+      </div>
+
+      <!-- Presenter Script Box 1 -->
+      <div id="script-1" class="rounded-2xl bg-gradient-to-r from-amber-50 to-orange-50/70 dark:from-amber-950/40 dark:to-slate-800/80 border-r-4 border-mango-500 p-4 sm:p-5 space-y-2">
+        <div class="flex items-center gap-2 text-mango-700 dark:text-mango-400 font-extrabold text-sm">
+          <i class="fa-solid fa-bullhorn"></i>
+          <span data-i18n="speakerLabel">تقول إيه للدكتور في الجزء ده؟</span>
+        </div>
+        <p class="text-sm sm:text-base leading-relaxed text-slate-700 dark:text-slate-200" data-i18n="m1Script">
+          «في المحور الأول استخدمنا المصفوفات عشان نحسب تكلفة الكوب الواحد بدقة؛ ضربنا مصفوفة احتياجات كل عصير من (الفاكهة، الإضافات، والتغليف) في مصفوفة الأسعار (20، 10، 5 جنيه)، فطلع معانا إن كوب المانجو بيكلفنا 55 جنيه، والفراولة 45 جنيه، والسموذي 40 جنيه. وبعدين طبقنا طريقة كرامر على المخزون اليومي المتاح (30 فاكهة، 25 إضافات، 25 تغليف) فطلع المحدد العام Δ = 4، والحل الأمثل إننا ننتج 10 مانجو و5 فراولة و5 سموذي عشان نستهلك كل الخامات من غير أي هدر.»
+        </p>
+      </div>
+
+      <!-- Part A & Part B Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Part A: Matrix Multiplication -->
+        <div class="rounded-2xl bg-slate-50/80 dark:bg-slate-800/50 border border-slate-200/70 dark:border-slate-700/80 p-5 space-y-4">
+          <h3 class="font-extrabold text-base sm:text-lg flex items-center gap-2 text-mango-700 dark:text-mango-400">
+            <i class="fa-solid fa-table-cells"></i>
+            <span data-i18n="m1PartA">أولاً: تكلفة الوحدة الواحدة (C = A × P)</span>
+          </h3>
+          <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300" data-i18n="m1PartADesc">
+            عناصر التكلفة الأساسية للوحدة: الفاكهة (20 ج.م)، الإضافات لبن/عسل (10 ج.م)، الأكواب والتغليف (5 ج.م).
+          </p>
+
+          <!-- Visual Equation -->
+          <div class="overflow-x-auto py-3">
+            <div class="inline-flex items-center gap-3 math-font text-sm sm:text-base font-bold text-slate-800 dark:text-slate-100">
+              <span>C =</span>
+              <div class="matrix-bracket">
+                <div class="grid grid-cols-3 gap-x-4 gap-y-1.5 text-center">
+                  <span>2</span><span>1</span><span>1</span>
+                  <span>1</span><span>2</span><span>1</span>
+                  <span>1</span><span>1</span><span>2</span>
+                </div>
+              </div>
+              <span>×</span>
+              <div class="matrix-bracket">
+                <div class="grid grid-cols-1 gap-y-1.5 text-center">
+                  <span>20</span>
+                  <span>10</span>
+                  <span>5</span>
+                </div>
+              </div>
+              <span>=</span>
+              <div class="matrix-bracket text-mint-600 dark:text-mint-400">
+                <div class="grid grid-cols-1 gap-y-1.5 text-center">
+                  <span>55</span>
+                  <span>45</span>
+                  <span>40</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 text-center text-xs">
+            <div class="p-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+              <div class="text-slate-500 dark:text-slate-400" data-i18n="mangoLabel">المانجو</div>
+              <div class="font-black text-base text-mango-600 dark:text-mango-400 math-font">55 EGP</div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+              <div class="text-slate-500 dark:text-slate-400" data-i18n="strawLabel">الفراولة</div>
+              <div class="font-black text-base text-berry-600 dark:text-berry-400 math-font">45 EGP</div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+              <div class="text-slate-500 dark:text-slate-400" data-i18n="smoothieLabel">السموذي</div>
+              <div class="font-black text-base text-mint-600 dark:text-mint-400 math-font">40 EGP</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Part B: Cramer's Rule Interactive Solver -->
+        <div class="rounded-2xl bg-slate-50/80 dark:bg-slate-800/50 border border-slate-200/70 dark:border-slate-700/80 p-5 space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="font-extrabold text-base sm:text-lg flex items-center gap-2 text-mint-700 dark:text-mint-400">
+              <i class="fa-solid fa-calculator"></i>
+              <span data-i18n="m1PartB">ثانياً: خطة الإنتاج بطريقة كرامر</span>
+            </h3>
+            <button onclick="resetCramer()" class="text-xs px-2.5 py-1 rounded-lg bg-slate-200 hover:bg-slate-300 dark:bg-slate-700 dark:hover:bg-slate-600 font-bold transition" data-i18n="resetBtn">
+              إعادة الأرقام الأصلية
+            </button>
+          </div>
+
+          <!-- Interactive Resource Inputs -->
+          <div class="grid grid-cols-3 gap-2">
+            <div class="bg-white dark:bg-slate-800 p-2.5 rounded-xl border border-slate-200 dark:border-slate-700">
+              <label class="block text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1" data-i18n="resFruit">مخزون الفاكهة (b1)</label>
+              <input id="b1Input" type="number" value="30" min="5" max="200" oninput="solveCramer()" class="w-full math-font font-bold text-sm bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded-lg px-2 py-1 focus:outline-none focus:ring-2 focus:ring-mint-500" />
+            </div>
+            <div class="bg-white dark:bg-slate-800 p-2.5 rounded-xl border border-slate-200 dark:border-slate-700">
+              <label class="block text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1" data-i18n="resAddon">مخزون الإضافات (b2)</label>
+              <input id="b2Input" type="number" value="25" min="5" max="200" oninput="solveCramer()" class="w-full math-font font-bold text-sm bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded-lg px-2 py-1 focus:outline-none focus:ring-2 focus:ring-mint-500" />
+            </div>
+            <div class="bg-white dark:bg-slate-800 p-2.5 rounded-xl border border-slate-200 dark:border-slate-700">
+              <label class="block text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1" data-i18n="resPack">مخزون التغليف (b3)</label>
+              <input id="b3Input" type="number" value="25" min="5" max="200" oninput="solveCramer()" class="w-full math-font font-bold text-sm bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded-lg px-2 py-1 focus:outline-none focus:ring-2 focus:ring-mint-500" />
+            </div>
+          </div>
+
+          <!-- Determinants Readout -->
+          <div class="grid grid-cols-4 gap-2 math-font text-center text-xs sm:text-sm">
+            <div class="p-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+              <div class="text-slate-400 text-[11px]">Δ</div>
+              <div class="font-extrabold text-slate-800 dark:text-white">4</div>
+            </div>
+            <div class="p-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+              <div class="text-slate-400 text-[11px]">Δx</div>
+              <div id="detXVal" class="font-extrabold text-mango-600 dark:text-mango-400">40</div>
+            </div>
+            <div class="p-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+              <div class="text-slate-400 text-[11px]">Δy</div>
+              <div id="detYVal" class="font-extrabold text-berry-600 dark:text-berry-400">20</div>
+            </div>
+            <div class="p-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+              <div class="text-slate-400 text-[11px]">Δz</div>
+              <div id="detZVal" class="font-extrabold text-mint-600 dark:text-mint-400">20</div>
+            </div>
+          </div>
+
+          <!-- Final Daily Quantities -->
+          <div class="p-3.5 rounded-xl bg-mint-500/10 border border-mint-500/30 flex flex-wrap items-center justify-around gap-3 text-center">
+            <div>
+              <span class="text-xs text-slate-500 dark:text-slate-400 block" data-i18n="qtyMango">مانجو (x = Δx/Δ)</span>
+              <span id="solXVal" class="math-font font-black text-lg text-mango-600 dark:text-mango-400">10</span>
+            </div>
+            <div class="h-8 w-px bg-slate-300 dark:bg-slate-700"></div>
+            <div>
+              <span class="text-xs text-slate-500 dark:text-slate-400 block" data-i18n="qtyStraw">فراولة (y = Δy/Δ)</span>
+              <span id="solYVal" class="math-font font-black text-lg text-berry-600 dark:text-berry-400">5</span>
+            </div>
+            <div class="h-8 w-px bg-slate-300 dark:bg-slate-700"></div>
+            <div>
+              <span class="text-xs text-slate-500 dark:text-slate-400 block" data-i18n="qtySmoothie">سموذي (z = Δz/Δ)</span>
+              <span id="solZVal" class="math-font font-black text-lg text-mint-600 dark:text-mint-400">5</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- MODULE 2: LINEAR PROGRAMMING (GRAPHICAL INEQUALITIES)     -->
+    <!-- ========================================================= -->
+    <section id="module-2" class="scroll-mt-24 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-6 sm:p-8 shadow-sm space-y-6">
+      <div class="flex flex-wrap items-start justify-between gap-4 border-b border-slate-100 dark:border-slate-800 pb-5">
+        <div class="flex items-center gap-3.5">
+          <div class="w-12 h-12 rounded-2xl bg-berry-100 dark:bg-berry-500/20 text-berry-600 dark:text-berry-400 flex items-center justify-center text-xl font-black">
+            02
+          </div>
+          <div>
+            <h2 class="text-xl sm:text-2xl font-extrabold" data-i18n="m2Title">المتباينات بالرسم البياني (تعظيم الأرباح)</h2>
+            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400" data-i18n="m2Sub">تحديد المزيج المثالي بين عصير المانجو (x) وعصير الفراولة (y) لتحقيق أقصى ربح</p>
+          </div>
+        </div>
+
+        <button onclick="toggleScript('script-2')" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 dark:bg-rose-500/10 dark:hover:bg-rose-500/20 text-rose-800 dark:text-rose-300 text-xs sm:text-sm font-bold border border-rose-200 dark:border-rose-500/30 transition">
+          <i class="fa-solid fa-comment-dots"></i>
+          <span data-i18n="toggleScriptBtn">إظهار / إخفاء كلام الشرح الشفوي</span>
+        </button>
+      </div>
+
+      <!-- Presenter Script Box 2 -->
+      <div id="script-2" class="rounded-2xl bg-gradient-to-r from-rose-50 to-pink-50/70 dark:from-rose-950/40 dark:to-slate-800/80 border-r-4 border-berry-500 p-4 sm:p-5 space-y-2">
+        <div class="flex items-center gap-2 text-berry-700 dark:text-berry-400 font-extrabold text-sm">
+          <i class="fa-solid fa-bullhorn"></i>
+          <span data-i18n="speakerLabel">تقول إيه للدكتور في الجزء ده؟</span>
+        </div>
+        <p class="text-sm sm:text-base leading-relaxed text-slate-700 dark:text-slate-200" data-i18n="m2Script">
+          «في المحور التاني اختارنا صنفين بس: المانجو (x) بيكسبنا 20 جنيه، والفراولة (y) بتكسبنا 30 جنيه، فبقت دالة الهدف Max Z = 20x + 30y. وعندنا قيدين: قيد الفاكهة x + y ≤ 30، وقيد وقت التحضير 2x + 4y ≤ 80. لما رسمنا المستقيمين وظللنا منطقة الحلول الممكنة، طلعت 4 رؤوس للمنطقة، وعوضنا بيهم في دالة الربح فلقينا إن النقطة (20, 10) هي اللي بتحقق أقصى ربح وقدره 700 جنيه.»
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+        <!-- Left: Model Constraints & Corner Points Table -->
+        <div class="lg:col-span-6 space-y-4">
+          <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold uppercase tracking-wider text-berry-600 dark:text-berry-400" data-i18n="objFuncLabel">دالة الهدف (الربح)</span>
+              <span class="math-font font-black text-base sm:text-lg text-slate-900 dark:text-white">Max Z = 20x + 30y</span>
+            </div>
+            <div class="border-t border-slate-200 dark:border-slate-700 pt-2 space-y-1 text-xs sm:text-sm">
+              <div class="flex justify-between">
+                <span class="text-slate-600 dark:text-slate-300" data-i18n="const1Label">1. قيد الفاكهة المتاحة:</span>
+                <span class="math-font font-bold">x + y ≤ 30</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-slate-600 dark:text-slate-300" data-i18n="const2Label">2. قيد وقت التحضير (دقائق):</span>
+                <span class="math-font font-bold">2x + 4y ≤ 80</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-slate-600 dark:text-slate-300" data-i18n="const3Label">3. قيود عدم السلبية:</span>
+                <span class="math-font font-bold">x ≥ 0, y ≥ 0</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Interactive Corner Points Table -->
+          <div class="overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-700">
+            <table class="w-full text-xs sm:text-sm text-center">
+              <thead class="bg-slate-100 dark:bg-slate-800 font-extrabold">
+                <tr>
+                  <th class="py-2.5 px-3" data-i18n="tblVertex">رأس المنطقة (x, y)</th>
+                  <th class="py-2.5 px-3" data-i18n="tblSub">التعويض في Z</th>
+                  <th class="py-2.5 px-3" data-i18n="tblProfit">الربح (ج.م)</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 dark:divide-slate-700">
+                <tr onclick="highlightVertex(0, 0)" class="cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/60 transition">
+                  <td class="py-2.5 px-3 math-font font-bold">(0, 0)</td>
+                  <td class="py-2.5 px-3 math-font text-slate-500">20(0) + 30(0)</td>
+                  <td class="py-2.5 px-3 math-font font-bold">0</td>
+                </tr>
+                <tr onclick="highlightVertex(30, 0)" class="cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/60 transition">
+                  <td class="py-2.5 px-3 math-font font-bold">(30, 0)</td>
+                  <td class="py-2.5 px-3 math-font text-slate-500">20(30) + 30(0)</td>
+                  <td class="py-2.5 px-3 math-font font-bold">600</td>
+                </tr>
+                <tr onclick="highlightVertex(20, 10)" class="cursor-pointer bg-mint-500/15 dark:bg-mint-500/20 hover:bg-mint-500/25 transition">
+                  <td class="py-2.5 px-3 math-font font-black text-mint-700 dark:text-mint-300">(20, 10) ★</td>
+                  <td class="py-2.5 px-3 math-font text-mint-700 dark:text-mint-300">20(20) + 30(10)</td>
+                  <td class="py-2.5 px-3 math-font font-black text-mint-700 dark:text-mint-300">700 (Max)</td>
+                </tr>
+                <tr onclick="highlightVertex(0, 20)" class="cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/60 transition">
+                  <td class="py-2.5 px-3 math-font font-bold">(0, 20)</td>
+                  <td class="py-2.5 px-3 math-font text-slate-500">20(0) + 30(20)</td>
+                  <td class="py-2.5 px-3 math-font font-bold">600</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 text-center" data-i18n="clickVertexHint">
+            * اضغط على أي صف في الجدول لتحديد النقطة على الرسم البياني المقابل
+          </p>
+        </div>
+
+        <!-- Right: Interactive SVG Graph -->
+        <div class="lg:col-span-6 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 p-4 flex flex-col items-center">
+          <div class="w-full flex items-center justify-between mb-2 px-2">
+            <span class="text-xs font-bold text-slate-600 dark:text-slate-300" data-i18n="graphTitle">منطقة الحلول الممكنة (Feasible Region)</span>
+            <span id="selectedPointBadge" class="math-font text-xs font-extrabold px-2.5 py-1 rounded-lg bg-mint-500 text-white">
+              Optimal: (20, 10) → Z = 700
+            </span>
+          </div>
+
+          <svg id="lpGraph" viewBox="0 0 420 320" class="w-full max-w-md h-auto overflow-visible select-none">
+            <!-- Grid lines -->
+            <g stroke="currentColor" class="text-slate-200 dark:text-slate-700" stroke-width="1" stroke-dasharray="3,3">
+              <line x1="50" y1="220" x2="390" y2="220" />
+              <line x1="50" y1="160" x2="390" y2="160" />
+              <line x1="50" y1="100" x2="390" y2="100" />
+              <line x1="50" y1="40"  x2="390" y2="40" />
+              <line x1="130" y1="30" x2="130" y2="280" />
+              <line x1="210" y1="30" x2="210" y2="280" />
+              <line x1="290" y1="30" x2="290" y2="280" />
+              <line x1="370" y1="30" x2="370" y2="280" />
+            </g>
+
+            <!-- Shaded Feasible Region Polygon: (0,0)->(50,280), (30,0)->(290,280), (20,10)->(210,220), (0,20)->(50,160) -->
+            <polygon points="50,280 290,280 210,220 50,160" fill="#10B981" fill-opacity="0.22" stroke="#10B981" stroke-width="2" />
+
+            <!-- Axes -->
+            <line x1="50" y1="280" x2="400" y2="280" stroke="currentColor" class="text-slate-500" stroke-width="2" />
+            <line x1="50" y1="280" x2="50" y2="20" stroke="currentColor" class="text-slate-500" stroke-width="2" />
+
+            <!-- Constraint Line 1: x + y = 30 -> (0,30)=(50,100) to (30,0)=(290,280) -->
+            <line x1="50" y1="100" x2="290" y2="280" stroke="#F59E0B" stroke-width="2.5" />
+            <text x="195" y="185" fill="#D97706" class="math-font text-[11px] font-bold">x + y = 30</text>
+
+            <!-- Constraint Line 2: 2x + 4y = 80 -> (0,20)=(50,160) to (40,0)=(370,280) -->
+            <line x1="50" y1="160" x2="370" y2="280" stroke="#F43F5E" stroke-width="2.5" />
+            <text x="275" y="232" fill="#E11D48" class="math-font text-[11px] font-bold">2x + 4y = 80</text>
+
+            <!-- Axis Tick Labels -->
+            <g class="math-font text-[10px] fill-slate-500 dark:fill-slate-400" text-anchor="middle">
+              <text x="50" y="296">0</text>
+              <text x="130" y="296">10</text>
+              <text x="210" y="296">20</text>
+              <text x="290" y="296">30</text>
+              <text x="370" y="296">40</text>
+              <text x="405" y="284" font-weight="bold">x</text>
+            </g>
+            <g class="math-font text-[10px] fill-slate-500 dark:fill-slate-400" text-anchor="end">
+              <text x="42" y="224">10</text>
+              <text x="42" y="164">20</text>
+              <text x="42" y="104">30</text>
+              <text x="42" y="44">40</text>
+              <text x="54" y="16" font-weight="bold">y</text>
+            </g>
+
+            <!-- Clickable Corner Vertices -->
+            <g class="cursor-pointer">
+              <!-- (0,0) -->
+              <circle cx="50" cy="280" r="6" fill="#64748B" stroke="#fff" stroke-width="2" onclick="highlightVertex(0,0)" />
+              <!-- (30,0) -->
+              <circle cx="290" cy="280" r="6" fill="#F59E0B" stroke="#fff" stroke-width="2" onclick="highlightVertex(30,0)" />
+              <!-- (0,20) -->
+              <circle cx="50" cy="160" r="6" fill="#F43F5E" stroke="#fff" stroke-width="2" onclick="highlightVertex(0,20)" />
+              <!-- Optimal (20,10) -->
+              <circle id="optimalHalo" cx="210" cy="220" r="13" fill="#10B981" fill-opacity="0.3" />
+              <circle id="activeVertexDot" cx="210" cy="220" r="7.5" fill="#10B981" stroke="#fff" stroke-width="2.5" onclick="highlightVertex(20,10)" />
+              <text x="216" y="210" fill="#059669" class="math-font text-xs font-extrabold">(20, 10)</text>
+            </g>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- MODULE 3: DIFFERENTIAL CALCULUS (MARGINAL ANALYSIS)       -->
+    <!-- ========================================================= -->
+    <section id="module-3" class="scroll-mt-24 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-6 sm:p-8 shadow-sm space-y-6">
+      <div class="flex flex-wrap items-start justify-between gap-4 border-b border-slate-100 dark:border-slate-800 pb-5">
+        <div class="flex items-center gap-3.5">
+          <div class="w-12 h-12 rounded-2xl bg-mint-100 dark:bg-mint-500/20 text-mint-600 dark:text-mint-400 flex items-center justify-center text-xl font-black">
+            03
+          </div>
+          <div>
+            <h2 class="text-xl sm:text-2xl font-extrabold" data-i18n="m3Title">التفاضل (التحليل الحدي واتخاذ قرار التسعير)</h2>
+            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400" data-i18n="m3Sub">إيجاد حجم الإنتاج الأمثل لعصير المانجو باستخدام المشتقة الأولى والتحقق بالمشتقة الثانية</p>
+          </div>
+        </div>
+
+        <button onclick="toggleScript('script-3')" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-500/10 dark:hover:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 text-xs sm:text-sm font-bold border border-emerald-200 dark:border-emerald-500/30 transition">
+          <i class="fa-solid fa-comment-dots"></i>
+          <span data-i18n="toggleScriptBtn">إظهار / إخفاء كلام الشرح الشفوي</span>
+        </button>
+      </div>
+
+      <!-- Presenter Script Box 3 -->
+      <div id="script-3" class="rounded-2xl bg-gradient-to-r from-emerald-50 to-teal-50/70 dark:from-emerald-950/40 dark:to-slate-800/80 border-r-4 border-mint-500 p-4 sm:p-5 space-y-2">
+        <div class="flex items-center gap-2 text-mint-700 dark:text-mint-400 font-extrabold text-sm">
+          <i class="fa-solid fa-bullhorn"></i>
+          <span data-i18n="speakerLabel">تقول إيه للدكتور في الجزء ده؟</span>
+        </div>
+        <p class="text-sm sm:text-base leading-relaxed text-slate-700 dark:text-slate-200" data-i18n="m3Script">
+          «في المحور التالت طبقنا التفاضل على عصير المانجو؛ جبنا المشتقة الأولى لدالة الإيراد R'(x) = 100 - 2x والمشتقة الأولى للتكلفة C'(x) = 20 + 2x، وساويناهم ببعض عشان القاعدة بتقول إن أقصى ربح بيتحقق لما الإيراد الحدي يساوي التكلفة الحدية. طلع معانا حجم الإنتاج الأمثل x = 20 كوب، واتأكدنا بالمشتقة الثانية لدالة الربح P''(x) = -4 (أقل من الصفر) يعني نهاية عظمى مؤكدة، وأقصى ربح صافي طلع 600 جنيه.»
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+        <!-- Math Steps Cards -->
+        <div class="lg:col-span-6 space-y-3">
+          <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-2">
+            <div class="text-xs font-extrabold text-slate-500 dark:text-slate-400" data-i18n="m3Step1">1. الدوال الكلية والحدية (المشتقة الأولى)</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 math-font text-xs sm:text-sm">
+              <div class="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                <div class="text-slate-400">R(x) = 100x - x²</div>
+                <div class="font-bold text-mint-600 dark:text-mint-400 mt-1">R'(x) = 100 - 2x</div>
+              </div>
+              <div class="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                <div class="text-slate-400">C(x) = 200 + 20x + x²</div>
+                <div class="font-bold text-berry-600 dark:text-berry-400 mt-1">C'(x) = 20 + 2x</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-2">
+            <div class="text-xs font-extrabold text-slate-500 dark:text-slate-400" data-i18n="m3Step2">2. شرط تعظيم الربح: R'(x) = C'(x)</div>
+            <div class="math-font text-sm sm:text-base font-bold text-slate-800 dark:text-slate-100">
+              100 - 2x = 20 + 2x &nbsp;⇒&nbsp; 4x = 80 &nbsp;⇒&nbsp; <span class="px-2 py-0.5 rounded-lg bg-mint-500 text-white">x = 20</span>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-mint-500/10 border border-mint-500/30 space-y-1.5">
+            <div class="text-xs font-extrabold text-mint-700 dark:text-mint-300" data-i18n="m3Step3">3. التحقق بالمشتقة الثانية وحساب أقصى ربح</div>
+            <div class="math-font text-xs sm:text-sm font-bold">
+              P(x) = -2x² + 80x - 200 &nbsp;|&nbsp; P''(x) = -4 &lt; 0 (Max)
+            </div>
+            <div class="math-font text-base sm:text-lg font-black text-mint-700 dark:text-mint-300">
+              P(20) = -2(400) + 80(20) - 200 = 600 EGP
+            </div>
+          </div>
+        </div>
+
+        <!-- Interactive Profit Curve Simulator -->
+        <div class="lg:col-span-6 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <span class="text-xs sm:text-sm font-extrabold" data-i18n="simTitle">محاكي منحنى الربح P(x)</span>
+            <span id="calcStatusBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-mint-500 text-white" data-i18n="peakBadge">قمة الربح (Optimal)</span>
+          </div>
+
+          <!-- Slider -->
+          <div class="space-y-1.5">
+            <div class="flex justify-between text-xs font-bold">
+              <span data-i18n="sliderLabel">حرّك الكمية المنتجة (x):</span>
+              <span class="math-font text-sm font-black text-mint-600 dark:text-mint-400"><span id="xSliderVal">20</span> cups</span>
+            </div>
+            <input id="xSlider" type="range" min="0" max="40" value="20" oninput="updateCalculusSim()" class="w-full cursor-pointer" />
+          </div>
+
+          <!-- Live Readout Cards -->
+          <div class="grid grid-cols-3 gap-2 math-font text-center text-xs">
+            <div class="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+              <div class="text-slate-400">R(x)</div>
+              <div id="revReadout" class="font-extrabold text-sm text-sky-600 dark:text-sky-400">1600</div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+              <div class="text-slate-400">C(x)</div>
+              <div id="costReadout" class="font-extrabold text-sm text-berry-600 dark:text-berry-400">1000</div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-mint-400 dark:border-mint-600">
+              <div class="text-slate-400">Profit P(x)</div>
+              <div id="profReadout" class="font-black text-sm text-mint-600 dark:text-mint-400">600 EGP</div>
+            </div>
+          </div>
+
+          <!-- SVG Parabola Curve for P(x) = -2x^2 + 80x - 200 -->
+          <svg viewBox="0 0 360 170" class="w-full h-auto overflow-visible">
+            <!-- Zero profit baseline: y = 130 -->
+            <line x1="30" y1="130" x2="340" y2="130" stroke="currentColor" class="text-slate-300 dark:text-slate-600" stroke-width="1.5" stroke-dasharray="4,4" />
+            <text x="342" y="133" class="math-font text-[9px] fill-slate-400">0</text>
+            <!-- Y axis -->
+            <line x1="30" y1="15" x2="30" y2="155" stroke="currentColor" class="text-slate-400" stroke-width="1.5" />
+            <!-- Profit Parabola Path -->
+            <path id="profitCurvePath" fill="none" stroke="#10B981" stroke-width="3" stroke-linecap="round" />
+            <!-- Moving Tracker Dot -->
+            <circle id="calcDot" cx="180" cy="25" r="6.5" fill="#F59E0B" stroke="#fff" stroke-width="2" />
+            <!-- Axis Labels -->
+            <text x="30" y="166" text-anchor="middle" class="math-font text-[10px] fill-slate-400">0</text>
+            <text x="180" y="166" text-anchor="middle" class="math-font text-[10px] fill-mint-600 font-bold">x=20 (Max)</text>
+            <text x="330" y="166" text-anchor="middle" class="math-font text-[10px] fill-slate-400">40</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- MODULE 4: PROBABILITY & QUALITY CONTROL                   -->
+    <!-- ========================================================= -->
+    <section id="module-4" class="scroll-mt-24 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-6 sm:p-8 shadow-sm space-y-6">
+      <div class="flex flex-wrap items-start justify-between gap-4 border-b border-slate-100 dark:border-slate-800 pb-5">
+        <div class="flex items-center gap-3.5">
+          <div class="w-12 h-12 rounded-2xl bg-sky-100 dark:bg-sky-500/20 text-sky-600 dark:text-sky-400 flex items-center justify-center text-xl font-black">
+            04
+          </div>
+          <div>
+            <h2 class="text-xl sm:text-2xl font-extrabold" data-i18n="m4Title">الاحتمالات البسيطة والشرطية (مراقبة الجودة)</h2>
+            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400" data-i18n="m4Sub">تحليل عينة من 100 كوب بين الوردية الصباحية والمسائية لاتخاذ قرار تحسين الجودة</p>
+          </div>
+        </div>
+
+        <button onclick="toggleScript('script-4')" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 dark:bg-sky-500/10 dark:hover:bg-sky-500/20 text-sky-800 dark:text-sky-300 text-xs sm:text-sm font-bold border border-sky-200 dark:border-sky-500/30 transition">
+          <i class="fa-solid fa-comment-dots"></i>
+          <span data-i18n="toggleScriptBtn">إظهار / إخفاء كلام الشرح الشفوي</span>
+        </button>
+      </div>
+
+      <!-- Presenter Script Box 4 -->
+      <div id="script-4" class="rounded-2xl bg-gradient-to-r from-sky-50 to-indigo-50/70 dark:from-sky-950/40 dark:to-slate-800/80 border-r-4 border-sky-500 p-4 sm:p-5 space-y-2">
+        <div class="flex items-center gap-2 text-sky-700 dark:text-sky-400 font-extrabold text-sm">
+          <i class="fa-solid fa-bullhorn"></i>
+          <span data-i18n="speakerLabel">تقول إيه للدكتور في الجزء ده؟</span>
+        </div>
+        <p class="text-sm sm:text-base leading-relaxed text-slate-700 dark:text-slate-200" data-i18n="m4Script">
+          «في المحور الرابع فحصنا عينة 100 كوب عشان نراقب الجودة؛ لقينا 20 كوب معيب في المجمل يعني احتمال العيب العام P(D) = 20%. لكن لما حسبنا الاحتمال الشرطي لكل وردية، لقينا إن نسبة العيوب في الوردية المسائية P(D|S2) = 15/40 = 37.5% مقارنة بـ 8.33% بس في الصباحية! وبالتالي توصيتنا الإدارية هي زيادة الإشراف وصيانة الخلاطات قبل الوردية المسائية.»
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Cross-Tabulation Table -->
+        <div class="lg:col-span-6 overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-700">
+          <table class="w-full text-xs sm:text-sm text-center">
+            <thead class="bg-slate-100 dark:bg-slate-800 font-extrabold">
+              <tr>
+                <th class="py-3 px-3 text-start" data-i18n="qcShift">الوردية / حالة المنتج</th>
+                <th class="py-3 px-3 text-mint-700 dark:text-mint-400" data-i18n="qcGood">سليمة (G)</th>
+                <th class="py-3 px-3 text-berry-700 dark:text-berry-400" data-i18n="qcDef">معيبة (D)</th>
+                <th class="py-3 px-3" data-i18n="qcTotal">الإجمالي</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200 dark:divide-slate-700">
+              <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50">
+                <td class="py-3 px-3 text-start font-bold" data-i18n="qcS1">الصباحية (S1)</td>
+                <td class="py-3 px-3 math-font font-bold text-mint-600 dark:text-mint-400">55</td>
+                <td class="py-3 px-3 math-font font-bold text-berry-600 dark:text-berry-400">5</td>
+                <td class="py-3 px-3 math-font font-extrabold">60</td>
+              </tr>
+              <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50">
+                <td class="py-3 px-3 text-start font-bold" data-i18n="qcS2">المسائية (S2)</td>
+                <td class="py-3 px-3 math-font font-bold text-mint-600 dark:text-mint-400">25</td>
+                <td class="py-3 px-3 math-font font-extrabold text-berry-600 dark:text-berry-400 bg-berry-500/10">15</td>
+                <td class="py-3 px-3 math-font font-extrabold">40</td>
+              </tr>
+              <tr class="bg-slate-100/80 dark:bg-slate-800/90 font-extrabold">
+                <td class="py-3 px-3 text-start" data-i18n="qcTotal">الإجمالي</td>
+                <td class="py-3 px-3 math-font">80</td>
+                <td class="py-3 px-3 math-font text-berry-600 dark:text-berry-400">20</td>
+                <td class="py-3 px-3 math-font">100</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Probability Cards & Recommendation -->
+        <div class="lg:col-span-6 space-y-3">
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+            <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+              <div class="text-[11px] font-bold text-slate-500 dark:text-slate-400" data-i18n="probDLabel">احتمال كوب معيب</div>
+              <div class="math-font font-black text-lg text-slate-900 dark:text-white mt-1">P(D) = 20%</div>
+              <div class="math-font text-[11px] text-slate-400">20 / 100 = 0.20</div>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+              <div class="text-[11px] font-bold text-slate-500 dark:text-slate-400" data-i18n="probS1Label">عيوب الصباحية</div>
+              <div class="math-font font-black text-lg text-mint-600 dark:text-mint-400 mt-1">P(D|S1) = 8.33%</div>
+              <div class="math-font text-[11px] text-slate-400">5 / 60 = 0.0833</div>
+            </div>
+            <div class="col-span-2 sm:col-span-1 p-3.5 rounded-2xl bg-berry-500/10 border border-berry-500/30">
+              <div class="text-[11px] font-bold text-berry-700 dark:text-berry-300" data-i18n="probS2Label">عيوب المسائية</div>
+              <div class="math-font font-black text-lg text-berry-600 dark:text-berry-400 mt-1">P(D|S2) = 37.5%</div>
+              <div class="math-font text-[11px] text-berry-600/80 dark:text-berry-400/80">15 / 40 = 0.375</div>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-amber-50/90 dark:bg-amber-500/10 border border-amber-300/70 dark:border-amber-500/30 flex items-start gap-3">
+            <div class="w-9 h-9 rounded-xl bg-mango-500 text-white flex items-center justify-center shrink-0 mt-0.5">
+              <i class="fa-solid fa-lightbulb"></i>
+            </div>
+            <div>
+              <h4 class="font-extrabold text-sm text-amber-900 dark:text-amber-300" data-i18n="recTitle">التوصية الإدارية النهائية</h4>
+              <p class="text-xs sm:text-sm text-amber-800/90 dark:text-slate-300 mt-1 leading-relaxed" data-i18n="recBody">
+                تضاعف نسبة العيوب في الوردية المسائية (37.5% مقابل 8.33% صباحاً) يستدعي تكثيف الإشراف الفني وإجراء صيانة وقائية للخلاطات قبل بدء الوردية المسائية.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-200/80 dark:border-slate-800 py-6 mt-12 text-center text-xs text-slate-500 dark:text-slate-400">
+    <p data-i18n="footerText">MathMint Studio • مشروع تطبيقي لمقرر الرياضيات البحتة (إشراف: د. ناهد طلعت محمد)</p>
+  </footer>
+
+  <!-- ========================================================= -->
+  <!-- ORAL DEFENSE CHEAT-SHEET MODAL (ملخص الشرح الشفوي الكامل) -->
+  <!-- ========================================================= -->
+  <div id="speechModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-3xl max-w-2xl w-full max-h-[85vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-6 py-4 bg-gradient-to-r from-mango-500 via-berry-500 to-mint-500 text-white flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <i class="fa-solid fa-microphone-lines text-lg"></i>
+          <h3 class="font-extrabold text-base sm:text-lg" data-i18n="modalTitle">ورقة الشرح الشفوي السريعة (للمناقشة أمام الدكتور)</h3>
+        </div>
+        <button id="closeSpeechModalBtn" class="w-8 h-8 rounded-xl bg-white/20 hover:bg-white/30 flex items-center justify-center transition">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="p-6 overflow-y-auto space-y-4 text-sm leading-relaxed">
+        <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+          <div class="font-extrabold text-mango-600 dark:text-mango-400 mb-1" data-i18n="modalIntroTitle">1. المقدمة (15 ثانية):</div>
+          <p data-i18n="modalIntroText">«مشروعنا اسمه مقهى الواحة للعصائر الطبيعية، بنقدم 3 منتجات: مانجو، فراولة باللبن، وسموذي موز وعسل. واستخدمنا 4 أدوات رياضية عشان ناخد قرارات صح في التكلفة والإنتاج والأرباح والجودة.»</p>
+        </div>
+
+        <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+          <div class="font-extrabold text-berry-600 dark:text-berry-400 mb-1" data-i18n="modalP1Title">2. المصفوفات وكرامر:</div>
+          <p data-i18n="modalP1Text">«بضرب المصفوفات عرفنا إن تكلفة الكوب 55 جنيه للمانجو، 45 للفراولة، و40 للسموذي. وبطريقة كرامر (Δ = 4) طلع المفروض ننتج يومياً 10 مانجو و5 فراولة و5 سموذي عشان نخلص المخزون من غير هدر.»</p>
+        </div>
+
+        <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+          <div class="font-extrabold text-mint-600 dark:text-mint-400 mb-1" data-i18n="modalP2Title">3. الرسم البياني والتفاضل:</div>
+          <p data-i18n="modalP2Text">«في الرسم البياني لقينا إن إنتاج 20 مانجو و10 فراولة بيدينا أقصى ربح 700 جنيه. وفي التفاضل ساونا الإيراد الحدي بالتكلفة الحدية فطلع الحجم الأمثل للمانجو 20 كوب بربح 600 جنيه، والمشتقة الثانية -4 أكدت إن دي نهاية عظمى.»</p>
+        </div>
+
+        <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+          <div class="font-extrabold text-sky-600 dark:text-sky-400 mb-1" data-i18n="modalP3Title">4. الاحتمالات ومراقبة الجودة:</div>
+          <p data-i18n="modalP3Text">«فحصنا 100 كوب ولقينا إن عيوب الوردية المسائية 37.5% مقابل 8.33% الصبح، فقررنا نزود الإشراف والصيانة بالليل.»</p>
+        </div>
+      </div>
+
+      <div class="px-6 py-3.5 bg-slate-50 dark:bg-slate-800/80 border-t border-slate-200 dark:border-slate-700 flex justify-between items-center">
+        <button id="copyScriptBtn" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-mint-500 hover:bg-mint-600 text-white text-xs sm:text-sm font-bold transition">
+          <i class="fa-solid fa-copy"></i>
+          <span id="copyBtnText" data-i18n="copyScriptBtn">نسخ ملخص الشرح</span>
+        </button>
+        <button onclick="document.getElementById('speechModal').classList.add('hidden'); document.getElementById('speechModal').classList.remove('flex');" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 dark:bg-slate-700 dark:hover:bg-slate-600 text-xs sm:text-sm font-bold transition" data-i18n="closeBtn">
+          إغلاق
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Application Logic & Bilingual Dictionary -->
+  <script>
+    // Full Arabic & English Localization Dictionary
+    const translations = {
+      ar: {
+        navSubtitle: "مقهى «الواحة» للعصائر الطبيعية",
+        navM1: "1. المصفوفات",
+        navM2: "2. الرسم البياني",
+        navM3: "3. التفاضل",
+        navM4: "4. الاحتمالات",
+        oralBtn: "ملخص الشرح الشفوي",
+        heroBadge: "مشروع مقرر الرياضيات البحتة • المحاضرة 9",
+        heroDate: "التسليم: ٢٢ ديسمبر ٢٠٢٦",
+        heroTitle: "دراسة الجدوى الرياضية واتخاذ القرار لمقهى «الواحة»",
+        heroDesc: "نموذج تطبيقي تفاعلي يربط المصفوفات والمحددات، البرمجة الخطية بالرسم البياني، التحليل الحدي بالتفاضل، والاحتمالات الشرطية لإدارة مشروع عصائر طبيعية بكفاءة وتعظيم الأرباح.",
+        prodMango: "عصير مانجو (x)",
+        prodMangoSub: "تكلفة 55 ج.م",
+        prodStraw: "فراولة باللبن (y)",
+        prodStrawSub: "تكلفة 45 ج.م",
+        prodSmoothie: "سموذي موز وعسل (z)",
+        prodSmoothieSub: "تكلفة 40 ج.م",
+        teamTitle: "بيانات فريق العمل (10 طلاب)",
+        teamEditable: "قابل للتعديل",
+        teamHint: "اضغط على أي خانة لكتابة اسم الطالب ورقم الجلوس قبل الطباعة أو العرض:",
+        toggleScriptBtn: "إظهار / إخفاء كلام الشرح الشفوي",
+        speakerLabel: "تقول إيه للدكتور في الجزء ده؟",
+        m1Title: "المصفوفات والمحددات (حساب التكاليف وخطة الإنتاج)",
+        m1Sub: "ضرب المصفوفات لتسعير الوحدة + طريقة كرامر لتوزيع المخزون اليومي بدون هدر",
+        m1Script: "«في المحور الأول استخدمنا المصفوفات عشان نحسب تكلفة الكوب الواحد بدقة؛ ضربنا مصفوفة احتياجات كل عصير من (الفاكهة، الإضافات، والتغليف) في مصفوفة الأسعار (20، 10، 5 جنيه)، فطلع معانا إن كوب المانجو بيكلفنا 55 جنيه، والفراولة 45 جنيه، والسموذي 40 جنيه. وبعدين طبقنا طريقة كرامر على المخزون اليومي المتاح (30 فاكهة، 25 إضافات، 25 تغليف) فطلع المحدد العام Δ = 4، والحل الأمثل إننا ننتج 10 مانجو و5 فراولة و5 سموذي عشان نستهلك كل الخامات من غير أي هدر.»",
+        m1PartA: "أولاً: تكلفة الوحدة الواحدة (C = A × P)",
+        m1PartADesc: "عناصر التكلفة الأساسية للوحدة: الفاكهة (20 ج.م)، الإضافات لبن/عسل (10 ج.م)، الأكواب والتغليف (5 ج.م).",
+        mangoLabel: "المانجو",
+        strawLabel: "الفراولة",
+        smoothieLabel: "السموذي",
+        m1PartB: "ثانياً: خطة الإنتاج بطريقة كرامر",
+        resetBtn: "إعادة الأرقام الأصلية",
+        resFruit: "مخزون الفاكهة (b1)",
+        resAddon: "مخزون الإضافات (b2)",
+        resPack: "مخزون التغليف (b3)",
+        qtyMango: "مانجو (x = Δx/Δ)",
+        qtyStraw: "فراولة (y = Δy/Δ)",
+        qtySmoothie: "سموذي (z = Δz/Δ)",
+        m2Title: "المتباينات بالرسم البياني (تعظيم الأرباح)",
+        m2Sub: "تحديد المزيج المثالي بين عصير المانجو (x) وعصير الفراولة (y) لتحقيق أقصى ربح",
+        m2Script: "«في المحور التاني اختارنا صنفين بس: المانجو (x) بيكسبنا 20 جنيه، والفراولة (y) بتكسبنا 30 جنيه، فبقت دالة الهدف Max Z = 20x + 30y. وعندنا قيدين: قيد الفاكهة x + y ≤ 30، وقيد وقت التحضير 2x + 4y ≤ 80. لما رسمنا المستقيمين وظللنا منطقة الحلول الممكنة، طلعت 4 رؤوس للمنطقة، وعوضنا بيهم في دالة الربح فلقينا إن النقطة (20, 10) هي اللي بتحقق أقصى ربح وقدره 700 جنيه.»",
+        objFuncLabel: "دالة الهدف (الربح)",
+        const1Label: "1. قيد الفاكهة المتاحة:",
+        const2Label: "2. قيد وقت التحضير (دقائق):",
+        const3Label: "3. قيود عدم السلبية:",
+        tblVertex: "رأس المنطقة (x, y)",
+        tblSub: "التعويض في Z",
+        tblProfit: "الربح (ج.م)",
+        clickVertexHint: "* اضغط على أي صف في الجدول لتحديد النقطة على الرسم البياني المقابل",
+        graphTitle: "منطقة الحلول الممكنة (Feasible Region)",
+        m3Title: "التفاضل (التحليل الحدي واتخاذ قرار التسعير)",
+        m3Sub: "إيجاد حجم الإنتاج الأمثل لعصير المانجو باستخدام المشتقة الأولى والتحقق بالمشتقة الثانية",
+        m3Script: "«في المحور التالت طبقنا التفاضل على عصير المانجو؛ جبنا المشتقة الأولى لدالة الإيراد R'(x) = 100 - 2x والمشتقة الأولى للتكلفة C'(x) = 20 + 2x، وساويناهم ببعض عشان القاعدة بتقول إن أقصى ربح بيتحقق لما الإيراد الحدي يساوي التكلفة الحدية. طلع معانا حجم الإنتاج الأمثل x = 20 كوب، واتأكدنا بالمشتقة الثانية لدالة الربح P''(x) = -4 (أقل من الصفر) يعني نهاية عظمى مؤكدة، وأقصى ربح صافي طلع 600 جنيه.»",
+        m3Step1: "1. الدوال الكلية والحدية (المشتقة الأولى)",
+        m3Step2: "2. شرط تعظيم الربح: R'(x) = C'(x)",
+        m3Step3: "3. التحقق بالمشتقة الثانية وحساب أقصى ربح",
+        simTitle: "محاكي منحنى الربح P(x)",
+        peakBadge: "قمة الربح (Optimal)",
+        belowPeakBadge: "تحت الإنتاج الأمثل",
+        abovePeakBadge: "تآكل الأرباح (زيادة تكاليف)",
+        sliderLabel: "حرّك الكمية المنتجة (x):",
+        m4Title: "الاحتمالات البسيطة والشرطية (مراقبة الجودة)",
+        m4Sub: "تحليل عينة من 100 كوب بين الوردية الصباحية والمسائية لاتخاذ قرار تحسين الجودة",
+        m4Script: "«في المحور الرابع فحصنا عينة 100 كوب عشان نراقب الجودة؛ لقينا 20 كوب معيب في المجمل يعني احتمال العيب العام P(D) = 20%. لكن لما حسبنا الاحتمال الشرطي لكل وردية، لقينا إن نسبة العيوب في الوردية المسائية P(D|S2) = 15/40 = 37.5% مقارنة بـ 8.33% بس في الصباحية! وبالتالي توصيتنا الإدارية هي زيادة الإشراف والصيانة قبل الوردية المسائية.»",
+        qcShift: "الوردية / حالة المنتج",
+        qcGood: "سليمة (G)",
+        qcDef: "معيبة (D)",
+        qcTotal: "الإجمالي",
+        qcS1: "الصباحية (S1)",
+        qcS2: "المسائية (S2)",
+        probDLabel: "احتمال كوب معيب",
+        probS1Label: "عيوب الصباحية",
+        probS2Label: "عيوب المسائية",
+        recTitle: "التوصية الإدارية النهائية",
+        recBody: "تضاعف نسبة العيوب في الوردية المسائية (37.5% مقابل 8.33% صباحاً) يستدعي تكثيف الإشراف الفني وإجراء صيانة وقائية للخلاطات قبل بدء الوردية المسائية.",
+        footerText: "MathMint Studio • مشروع تطبيقي لمقرر الرياضيات البحتة (إشراف: د. ناهد طلعت محمد)",
+        modalTitle: "ورقة الشرح الشفوي السريعة (للمناقشة أمام الدكتور)",
+        modalIntroTitle: "1. المقدمة (15 ثانية):",
+        modalIntroText: "«مشروعنا اسمه مقهى الواحة للعصائر الطبيعية، بنقدم 3 منتجات: مانجو، فراولة باللبن، وسموذي موز وعسل. واستخدمنا 4 أدوات رياضية عشان ناخد قرارات صح في التكلفة والإنتاج والأرباح والجودة.»",
+        modalP1Title: "2. المصفوفات وكرامر:",
+        modalP1Text: "«بضرب المصفوفات عرفنا إن تكلفة الكوب 55 جنيه للمانجو، 45 للفراولة، و40 للسموذي. وبطريقة كرامر (Δ = 4) طلع المفروض ننتج يومياً 10 مانجو و5 فراولة و5 سموذي عشان نخلص المخزون من غير هدر.»",
+        modalP2Title: "3. الرسم البياني والتفاضل:",
+        modalP2Text: "«في الرسم البياني لقينا إن إنتاج 20 مانجو و10 فراولة بيدينا أقصى ربح 700 جنيه. وفي التفاضل ساونا الإيراد الحدي بالتكلفة الحدية فطلع الحجم الأمثل للمانجو 20 كوب بربح 600 جنيه، والمشتقة الثانية -4 أكدت إن دي نهاية عظمى.»",
+        modalP3Title: "4. الاحتمالات ومراقبة الجودة:",
+        modalP3Text: "«فحصنا 100 كوب ولقينا إن عيوب الوردية المسائية 37.5% مقابل 8.33% الصبح، فقررنا نزود الإشراف والصيانة بالليل.»",
+        copyScriptBtn: "نسخ ملخص الشرح",
+        copiedSuccess: "تم النسخ بنجاح!",
+        closeBtn: "إغلاق",
+        studentPlaceholder: "طالب"
+      },
+      en: {
+        navSubtitle: "Al-Waha Natural Juice Bar",
+        navM1: "1. Matrices",
+        navM2: "2. Linear Graph",
+        navM3: "3. Calculus",
+        navM4: "4. Probability",
+        oralBtn: "Oral Defense Script",
+        heroBadge: "Pure Mathematics Applied Project • Lecture 9",
+        heroDate: "Due: Dec 22, 2026",
+        heroTitle: "Mathematical Feasibility & Decision Study for «Al-Waha» Juice Bar",
+        heroDesc: "An interactive applied math dashboard integrating Matrices & Determinants, Graphical Linear Programming, Marginal Differential Calculus, and Conditional Probability to optimize operations and maximize profit.",
+        prodMango: "Mango Juice (x)",
+        prodMangoSub: "Unit Cost: 55 EGP",
+        prodStraw: "Strawberry Milk (y)",
+        prodStrawSub: "Unit Cost: 45 EGP",
+        prodSmoothie: "Banana Honey Smoothie (z)",
+        prodSmoothieSub: "Unit Cost: 40 EGP",
+        teamTitle: "Project Team Roster (10 Students)",
+        teamEditable: "Editable",
+        teamHint: "Click any slot below to enter student names & seat numbers before presenting:",
+        toggleScriptBtn: "Show / Hide Presenter Script",
+        speakerLabel: "What to say during your oral defense:",
+        m1Title: "Matrices & Determinants (Unit Costing & Production Plan)",
+        m1Sub: "Matrix multiplication for unit cost + Cramer's Rule for zero-waste daily allocation",
+        m1Script: "“In Module 1, we used matrix multiplication to find exact unit costs by multiplying our resource requirements matrix (Fruit, Add-ons, Packaging) by the unit price vector (20, 10, 5 EGP), yielding 55 EGP for Mango, 45 EGP for Strawberry, and 40 EGP for Smoothie. Next, using Cramer’s Rule on our daily stock (30 Fruit, 25 Add-ons, 25 Packaging), we got Δ = 4, resulting in an optimal daily output of 10 Mango, 5 Strawberry, and 5 Smoothie cups with zero waste.”",
+        m1PartA: "Part A: Unit Cost Matrix (C = A × P)",
+        m1PartADesc: "Core input unit costs: Fresh Fruit (20 EGP), Dairy/Honey Add-ons (10 EGP), Cups & Packaging (5 EGP).",
+        mangoLabel: "Mango",
+        strawLabel: "Strawberry",
+        smoothieLabel: "Smoothie",
+        m1PartB: "Part B: Daily Production via Cramer's Rule",
+        resetBtn: "Reset Default Values",
+        resFruit: "Fruit Stock (b1)",
+        resAddon: "Add-ons Stock (b2)",
+        resPack: "Packaging Stock (b3)",
+        qtyMango: "Mango (x = Δx/Δ)",
+        qtyStraw: "Strawberry (y = Δy/Δ)",
+        qtySmoothie: "Smoothie (z = Δz/Δ)",
+        m2Title: "Graphical Inequalities (Profit Maximization)",
+        m2Sub: "Finding the optimal product mix between Mango (x) and Strawberry (y) to maximize profit",
+        m2Script: "“In Module 2, we focused on two products: Mango (x) yielding 20 EGP profit and Strawberry (y) yielding 30 EGP profit, giving Max Z = 20x + 30y subject to Fruit (x + y ≤ 30) and Prep Time (2x + 4y ≤ 80). Evaluating all four corner points of the shaded feasible region shows that producing 20 Mango and 10 Strawberry cups at vertex (20, 10) achieves the maximum profit of 700 EGP.”",
+        objFuncLabel: "Objective Function (Profit)",
+        const1Label: "1. Available Fruit Constraint:",
+        const2Label: "2. Prep Time Constraint (mins):",
+        const3Label: "3. Non-negativity Constraints:",
+        tblVertex: "Corner Vertex (x, y)",
+        tblSub: "Substitute in Z",
+        tblProfit: "Profit (EGP)",
+        clickVertexHint: "* Click any row in the table to highlight its vertex on the coordinate graph",
+        graphTitle: "Feasible Solution Region",
+        m3Title: "Differential Calculus (Marginal Analysis & Pricing)",
+        m3Sub: "Determining optimal Mango production volume via 1st derivative & verifying via 2nd derivative",
+        m3Script: "“In Module 3, we applied marginal calculus to Mango Juice. Setting Marginal Revenue R'(x) = 100 - 2x equal to Marginal Cost C'(x) = 20 + 2x gives an optimal output of x = 20 cups. Checking the second derivative of profit gives P''(x) = -4 < 0, confirming a true maximum net profit of 600 EGP.”",
+        m3Step1: "1. Total & Marginal Functions (First Derivative)",
+        m3Step2: "2. Profit Maximization Condition: R'(x) = C'(x)",
+        m3Step3: "3. Second Derivative Check & Maximum Profit",
+        simTitle: "Profit Curve Simulator P(x)",
+        peakBadge: "Maximum Profit Peak",
+        belowPeakBadge: "Below Optimal Output",
+        abovePeakBadge: "Profit Erosion (Overproduction)",
+        sliderLabel: "Adjust Production Quantity (x):",
+        m4Title: "Simple & Conditional Probability (Quality Control)",
+        m4Sub: "Inspecting a sample of 100 cups across Morning & Evening shifts to guide quality improvements",
+        m4Script: "“In Module 4, we inspected 100 cups across two shifts. Overall defect probability is P(D) = 20%. However, conditional probability reveals that the Evening Shift defect rate P(D|S2) is 15/40 = 37.5%, compared to only 8.33% in the Morning Shift. Thus, our managerial recommendation is to increase supervision and blender maintenance before the evening shift.”",
+        qcShift: "Shift / Product Status",
+        qcGood: "Good (G)",
+        qcDef: "Defective (D)",
+        qcTotal: "Total",
+        qcS1: "Morning Shift (S1)",
+        qcS2: "Evening Shift (S2)",
+        probDLabel: "Overall Defect Prob.",
+        probS1Label: "Morning Defect Rate",
+        probS2Label: "Evening Defect Rate",
+        recTitle: "Final Managerial Recommendation",
+        recBody: "The sharp spike in evening defects (37.5% vs. 8.33% in the morning) requires stronger floor supervision and preventive blender maintenance prior to the evening shift.",
+        footerText: "MathMint Studio • Pure Mathematics Applied Project (Supervised by Dr. Nahed Talaat Mohamed)",
+        modalTitle: "Quick Oral Defense Cheat-Sheet",
+        modalIntroTitle: "1. Introduction (15 sec):",
+        modalIntroText: "“Our project is Al-Waha Natural Juice Bar offering Mango, Strawberry Milk, and Banana Honey Smoothie. We applied four mathematical tools to optimize costing, production, profit, and quality.”",
+        modalP1Title: "2. Matrices & Cramer's Rule:",
+        modalP1Text: "“Matrix multiplication gave unit costs of 55, 45, and 40 EGP. Using Cramer's Rule (Δ = 4), our optimal daily output is 10 Mango, 5 Strawberry, and 5 Smoothie cups with zero inventory waste.”",
+        modalP2Title: "3. Linear Graph & Calculus:",
+        modalP2Text: "“Graphical linear programming showed (20, 10) yields max profit of 700 EGP. Marginal calculus (MR = MC) confirmed optimal Mango output at x = 20 cups with 600 EGP net profit (P'' = -4 < 0).”",
+        modalP3Title: "4. Quality Control Probability:",
+        modalP3Text: "“Out of 100 inspected cups, evening shift defects hit 37.5% vs. 8.33% in the morning, leading us to recommend evening equipment maintenance and supervision.”",
+        copyScriptBtn: "Copy Defense Script",
+        copiedSuccess: "Copied!",
+        closeBtn: "Close",
+        studentPlaceholder: "Student"
+      }
+    };
+
+    let currentLang = 'ar';
+
+    // Populate 10-Student Team Roster
+    function renderTeamRoster() {
+      const grid = document.getElementById('teamRosterGrid');
+      const savedRoster = JSON.parse(localStorage.getItem('mathmint_roster') || '[]');
+      grid.innerHTML = '';
+      for (let i = 0; i < 10; i++) {
+        const defaultText = `${translations[currentLang].studentPlaceholder} #${i + 1} — ID: 20260${i + 1}`;
+        const val = savedRoster[i] || defaultText;
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.value = val;
+        input.className = 'text-xs px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-mango-400 font-medium';
+        input.addEventListener('input', (e) => {
+          const updated = JSON.parse(localStorage.getItem('mathmint_roster') || '[]');
+          updated[i] = e.target.value;
+          localStorage.setItem('mathmint_roster', JSON.stringify(updated));
+        });
+        grid.appendChild(input);
+      }
+    }
+
+    // Apply Language & RTL/LTR Direction
+    function applyLanguage(lang) {
+      currentLang = lang;
+      const html = document.documentElement;
+      html.setAttribute('lang', lang);
+      html.setAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');
+
+      document.getElementById('langBadge').textContent = lang === 'ar' ? 'EN' : 'عربي';
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (translations[lang][key]) {
+          el.textContent = translations[lang][key];
+        }
+      });
+
+      // Adjust border direction on script callout cards
+      ['script-1', 'script-2', 'script-3', 'script-4'].forEach(id => {
+        const box = document.getElementById(id);
+        if (lang === 'ar') {
+          box.classList.remove('border-l-4');
+          box.classList.add('border-r-4');
+        } else {
+          box.classList.remove('border-r-4');
+          box.classList.add('border-l-4');
+        }
+      });
+
+      renderTeamRoster();
+      updateCalculusSim();
+    }
+
+    document.getElementById('langToggleBtn').addEventListener('click', () => {
+      applyLanguage(currentLang === 'ar' ? 'en' : 'ar');
+    });
+
+    // Dark / Light Mode Toggle
+    const themeToggleBtn = document.getElementById('themeToggleBtn');
+    const themeIcon = document.getElementById('themeIcon');
+
+    function setDarkMode(isDark) {
+      if (isDark) {
+        document.documentElement.classList.add('dark');
+        themeIcon.classList.remove('fa-moon');
+        themeIcon.classList.add('fa-sun');
+      } else {
+        document.documentElement.classList.remove('dark');
+        themeIcon.classList.remove('fa-sun');
+        themeIcon.classList.add('fa-moon');
+      }
+    }
+
+    themeToggleBtn.addEventListener('click', () => {
+      const isDark = !document.documentElement.classList.contains('dark');
+      setDarkMode(isDark);
+    });
+
+    // Toggle Presenter Script Boxes
+    function toggleScript(id) {
+      const el = document.getElementById(id);
+      el.classList.toggle('hidden');
+    }
+
+    // Module 1: Cramer's Rule Live Calculator
+    // Matrix A = [[2,1,1],[1,2,1],[1,1,2]], Det(A) = 4
+    function solveCramer() {
+      const b1 = parseFloat(document.getElementById('b1Input').value) || 0;
+      const b2 = parseFloat(document.getElementById('b2Input').value) || 0;
+      const b3 = parseFloat(document.getElementById('b3Input').value) || 0;
+
+      // Cofactor expansions for A = [[2,1,1],[1,2,1],[1,1,2]]
+      const detX = b1 * 3 - 1 * (2 * b2 - b3) + 1 * (b2 - 2 * b3);
+      const detY = 2 * (2 * b2 - b3) - b1 * 1 + 1 * (b3 - b2);
+      const detZ = 2 * (b3 - b2) - 1 * (b3 - b1) + b1 * (-1);
+
+      document.getElementById('detXVal').textContent = detX;
+      document.getElementById('detYVal').textContent = detY;
+      document.getElementById('detZVal').textContent = detZ;
+
+      document.getElementById('solXVal').textContent = (detX / 4).toFixed(2).replace(/\.00$/, '');
+      document.getElementById('solYVal').textContent = (detY / 4).toFixed(2).replace(/\.00$/, '');
+      document.getElementById('solZVal').textContent = (detZ / 4).toFixed(2).replace(/\.00$/, '');
+    }
+
+    function resetCramer() {
+      document.getElementById('b1Input').value = 30;
+      document.getElementById('b2Input').value = 25;
+      document.getElementById('b3Input').value = 25;
+      solveCramer();
+    }
+
+    // Module 2: Graph Vertex Highlighter
+    function highlightVertex(x, y) {
+      const svgX = 50 + x * 8;
+      const svgY = 280 - y * 6;
+      const z = 20 * x + 30 * y;
+
+      const dot = document.getElementById('activeVertexDot');
+      const halo = document.getElementById('optimalHalo');
+      dot.setAttribute('cx', svgX);
+      dot.setAttribute('cy', svgY);
+      halo.setAttribute('cx', svgX);
+      halo.setAttribute('cy', svgY);
+
+      const badge = document.getElementById('selectedPointBadge');
+      badge.textContent = `(${x}, ${y}) → Z = ${z} EGP`;
+    }
+
+    // Module 3: Calculus Profit Curve & Slider Simulator
+    function drawProfitCurve() {
+      // P(x) = -2x^2 + 80x - 200 for x in [0, 40]
+      // Map x [0..40] -> svgX [30..330]
+      // Map P [-200..600] -> svgY [150..25] (where P=0 is at svgY=130)
+      let d = '';
+      for (let x = 0; x <= 40; x += 1) {
+        const p = -2 * x * x + 80 * x - 200;
+        const svgX = 30 + (x / 40) * 300;
+        const svgY = 130 - (p / 600) * 105;
+        d += (x === 0 ? `M ${svgX} ${svgY}` : ` L ${svgX} ${svgY}`);
+      }
+      document.getElementById('profitCurvePath').setAttribute('d', d);
+    }
+
+    function updateCalculusSim() {
+      const x = parseInt(document.getElementById('xSlider').value, 10);
+      const rev = 100 * x - x * x;
+      const cost = 200 + 20 * x + x * x;
+      const prof = rev - cost;
+
+      document.getElementById('xSliderVal').textContent = x;
+      document.getElementById('revReadout').textContent = rev;
+      document.getElementById('costReadout').textContent = cost;
+      document.getElementById('profReadout').textContent = `${prof} EGP`;
+
+      const svgX = 30 + (x / 40) * 300;
+      const svgY = 130 - (prof / 600) * 105;
+      const dot = document.getElementById('calcDot');
+      dot.setAttribute('cx', svgX);
+      dot.setAttribute('cy', svgY);
+
+      const badge = document.getElementById('calcStatusBadge');
+      if (x === 20) {
+        badge.textContent = translations[currentLang].peakBadge;
+        badge.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-mint-500 text-white';
+      } else if (x < 20) {
+        badge.textContent = translations[currentLang].belowPeakBadge;
+        badge.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-amber-500 text-white';
+      } else {
+        badge.textContent = translations[currentLang].abovePeakBadge;
+        badge.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-berry-500 text-white';
+      }
+    }
+
+    // Oral Defense Modal Controls
+    const speechModal = document.getElementById('speechModal');
+    document.getElementById('openSpeechModalBtn').addEventListener('click', () => {
+      speechModal.classList.remove('hidden');
+      speechModal.classList.add('flex');
+    });
+    document.getElementById('closeSpeechModalBtn').addEventListener('click', () => {
+      speechModal.classList.add('hidden');
+      speechModal.classList.remove('flex');
+    });
+    speechModal.addEventListener('click', (e) => {
+      if (e.target === speechModal) {
+        speechModal.classList.add('hidden');
+        speechModal.classList.remove('flex');
+      }
+    });
+
+    // Copy Script using execCommand fallback
+    document.getElementById('copyScriptBtn').addEventListener('click', () => {
+      const t = translations[currentLang];
+      const fullText = `${t.modalIntroTitle}\n${t.modalIntroText}\n\n${t.modalP1Title}\n${t.modalP1Text}\n\n${t.modalP2Title}\n${t.modalP2Text}\n\n${t.modalP3Title}\n${t.modalP3Text}`;
+      const tempArea = document.createElement('textarea');
+      tempArea.value = fullText;
+      document.body.appendChild(tempArea);
+      tempArea.select();
+      document.execCommand('copy');
+      document.body.removeChild(tempArea);
+
+      const btnText = document.getElementById('copyBtnText');
+      btnText.textContent = t.copiedSuccess;
+      setTimeout(() => {
+        btnText.textContent = translations[currentLang].copyScriptBtn;
+      }, 2000);
+    });
+
+    // Initialize on Load
+    window.addEventListener('DOMContentLoaded', () => {
+      drawProfitCurve();
+      applyLanguage('ar');
+    });
+  </script>
+</body>
+</html>
+```
